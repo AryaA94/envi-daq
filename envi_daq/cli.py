@@ -46,7 +46,7 @@ def _setup_logging(verbose: int, log_file: Path | None) -> None:
     level = logging.DEBUG if verbose > 1 else logging.INFO if verbose else logging.WARNING
     root = logging.getLogger("envi_daq")
     root.setLevel(logging.DEBUG)
-    root.handlers.clear()
+    _close_logging()
     console = logging.StreamHandler(sys.stderr)
     console.setLevel(level)
     console.setFormatter(logging.Formatter("%(levelname)s %(message)s"))
@@ -57,6 +57,14 @@ def _setup_logging(verbose: int, log_file: Path | None) -> None:
         fh.setLevel(logging.INFO)
         fh.setFormatter(logging.Formatter("%(asctime)s %(levelname)s %(message)s"))
         root.addHandler(fh)
+
+
+def _close_logging() -> None:
+    """Close and remove our handlers. Windows cannot delete an open log file."""
+    root = logging.getLogger("envi_daq")
+    for h in list(root.handlers):
+        root.removeHandler(h)
+        h.close()
 
 
 def _table(rows: list[dict], cols: list[str]) -> str:
@@ -520,3 +528,5 @@ def main(argv: list[str] | None = None) -> int:
         print("\ninterrupted; partial downloads are kept and will resume next sync",
               file=sys.stderr)
         return 130
+    finally:
+        _close_logging()

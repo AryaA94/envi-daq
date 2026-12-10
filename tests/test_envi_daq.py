@@ -262,7 +262,7 @@ class TestConfigAndDB(unittest.TestCase):
             cfgm.parse({"logger": [{"name": "a", "url": "x"}, {"name": "a", "url": "y"}]})
         cfg = cfgm.parse({"data_dir": "d", "logger": [{"name": "a", "url": "http://h/"}]},
                          base=Path("/srv"))
-        self.assertEqual(cfg.data_dir, Path("/srv/d"))
+        self.assertEqual(cfg.data_dir, (Path("/srv") / "d").resolve())
         self.assertEqual(cfg.logger("a").url, "http://h")
 
     def test_example_config_parses(self):
